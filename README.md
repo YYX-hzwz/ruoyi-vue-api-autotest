@@ -66,7 +66,6 @@ py -m pytest -m contract          # 仅契约测试
 py -m pytest -m permission        # 仅权限矩阵
 py -m pytest -k user              # 按名称筛选
 py -m pytest --collect-only -q    # 仅收集，检查用例集合
-.\scripts\demo-defect-lifecycle.cmd   # 缺陷状态 xfail -> xpass 演示
 ```
 
 ## 配置
@@ -161,25 +160,20 @@ API Object 仅构造请求并返回响应对象，断言集中在用例层。若
 | 校验 | `test_03` | 非法输入、边界值 | 数据驱动 9 组非法值 + 30/31 边界 |
 | 权限 | `test_05` | 横向越权、提权、401/403 区分 | 14 项矩阵；提权后以管理员视角回查 |
 | 契约 | `test_07` | 字段改名、类型漂移、信封结构 | Content-Type、`code` 类型、分页信封 |
-| 缺陷回归 | `test_08` | 已知问题不复发 | 3 条 xfail |
+| 缺陷回归 | `test_08` | 契约桩缺陷回归 + 真实后端缺陷回归 | 3 条契约桩 xfail（真实后端已验证 2 条；BUG-002 为 common 角色权限假设） |
 
 ## 已知缺陷
+
+真实后端已验证 2 条：
 
 | ID | 级别 | 问题 | 期望 | 现状 | 对应用例 |
 |----|------|------|------|------|----------|
 | BUG-001 | 中 | 创建用户未校验密码长度 | 拒绝 3 位密码 | 写入成功 | `test_08::test_weak_password_rejected` |
-| BUG-002 | 高 | 普通角色可读用户列表 | `code=403` | 返回全部用户 | `test_08::test_normal_user_cannot_list_users` |
 | BUG-003 | 低 | 角色 `status` 未做枚举校验 | 拒绝 `status=9` | 入库成功 | `test_08::test_invalid_role_status_rejected` |
 
-全量执行时上述用例表现为 `xfail`；契约桩关闭缺陷复现（`AUTOTEST_STUB_REPRODUCE_BUGS=false`）后转为 `xpass`：
+> `BUG-002` 在契约桩中保留为缺陷回归用例，但真实库 `common` 角色本身拥有 `system:user:list`；使用 common 用户能读取用户列表是权限配置结果，不是越权缺陷，因此不计入真实已验证缺陷。排查过程见 [docs/defects.md](docs/defects.md)。
 
-```bash
-.\scripts\demo-defect-lifecycle.cmd
-# 第 1 轮 144 passed / 3 xfailed
-# 第 2 轮 144 passed / 3 xpassed
-```
-
-BUG-002 的判定涉及权限配置，排查过程见 [docs/defects.md](docs/defects.md)。
+契约桩中缺陷回归用例在缺陷开关打开时表现为 xfail；设置 `AUTOTEST_STUB_REPRODUCE_BUGS=false` 后重跑，可验证 xfail → xpass。
 
 ## 报告
 
@@ -197,16 +191,6 @@ msg='查询成功'
 body={"code":200,"total":2,"rows":[...]}
 ```
 
-## 性能基线
-
-```bash
-locust -f performance_test/locustfile.py --headless -t 3m --html reports/perf.html
-```
-
-- 业务断言：RuoYi 以 `HTTP 200 + code=500` 表达错误，仅校验状态码会漏判，脚本同时校验 `code`。
-- 阶梯加压：10 → 30 → 60 并发，观察 TPS 拐点。
-- SLA 门禁：`P95 > 800ms` 或失败率 > 1% 时退出码为 1。
-
 ## 验证状态
 
 | 内容 | 状态 | 说明 |
@@ -214,10 +198,9 @@ locust -f performance_test/locustfile.py --headless -t 3m --html reports/perf.ht
 | 契约桩全量用例 | 已验证 | 144 passed / 3 xfailed / 1 skipped |
 | 缺陷状态流转 | 已验证 | 第二轮 144 passed / 3 xpassed |
 | 报告生成（html / md / json） | 已验证 | 附件与质量看板均有内容 |
-| 性能脚本可加载 | 已验证 | `locust --list` 通过；未执行压测 |
 | docker compose | 未验证 | 本机 Docker 守护进程未启动 |
-| GitHub Actions | 未验证 | 工作流未实际触发 |
-| 真实 RuoYi 后端全量 | 部分验证 | 117 passed / 27 failed / 3 xfailed；失败项来自接口契约与权限模型差异，校准方法见 `docs/run-real-backend.md` |
+| GitHub Actions | 已验证（stub api-tests） | push 触发的接口测试已成功；真实后端 e2e 为手动触发，尚未运行 |
+| 真实 RuoYi 后端全量 | 部分验证 | 117 passed / 27 failed / 3 xfailed / 1 skipped；失败项来自接口契约与权限模型差异，校准方法见 `docs/run-real-backend.md` |
 
 ## 文档
 
@@ -225,7 +208,3 @@ locust -f performance_test/locustfile.py --headless -t 3m --html reports/perf.ht
 - [docs/test_plan.md](docs/test_plan.md)：测试范围与用例设计
 - [docs/defects.md](docs/defects.md)：缺陷详情与排查过程
 - [docs/run-real-backend.md](docs/run-real-backend.md)：真实环境搭建与排错
-
-## 后续计划
-
-Playwright UI 冒烟（接口造数 + 页面断言）、Testcontainers 隔离依赖、消息队列异步校验、在 GitHub Actions 中运行真实后端。

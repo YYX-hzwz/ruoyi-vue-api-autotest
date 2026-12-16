@@ -10,7 +10,7 @@ HTTP 语义（业务错误走 HTTP 200 + body.code）、权限拦截方式（cod
 
 1. **离线可跑**：拉不起 MySQL+Redis+后端时（比如没有网络、CI 只跑静态检查），
    框架和用例逻辑仍然可以被验证；
-2. **缺陷生命周期可演示**：`AUTOTEST_STUB_REPRODUCE_BUGS` 打开时复现
+2. **缺陷状态可切换**：`AUTOTEST_STUB_REPRODUCE_BUGS` 打开时复现
    RuoYi 的已知缺陷（用例表现为 xfail），关闭时"修复"（用例转绿），
    一条命令即可验证门禁是否生效；
 3. **契约基准**：桩和 `ruoyi/schemas.py` 是同一套契约的两个侧面，

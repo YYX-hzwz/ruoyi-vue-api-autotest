@@ -124,7 +124,7 @@ test_xxx(user_factory)
 
 它存在的三个理由：
 1. **离线可跑**：没有 MySQL/Redis/后端时，框架和用例逻辑仍可被验证；
-2. **缺陷生命周期可演示**：`AUTOTEST_STUB_REPRODUCE_BUGS=false` 一行切换"缺陷已修复"；
+2. **缺陷状态可切换**：`AUTOTEST_STUB_REPRODUCE_BUGS=false` 一行切换"缺陷已修复"；
 3. **契约基准**：桩 + `schemas.py` 是同一份契约的两个侧面，谁偏离谁错。
 
 使用边界写死在运行时横幅里：目标为 `stub` 时，每次运行都会打印

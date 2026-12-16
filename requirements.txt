@@ -9,7 +9,5 @@ pytest-html>=4.0
 pytest-xdist>=3.5
 # 超时保护：pytest --timeout=60
 pytest-timeout>=2.2
-# 性能测试：locust -f performance_test/locustfile.py
-locust>=2.20
 # UI 冒烟：pytest --browser chromium
 pytest-playwright>=0.4
