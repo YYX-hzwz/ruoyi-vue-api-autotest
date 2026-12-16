@@ -144,7 +144,7 @@ API Object 仅构造请求并返回响应对象，断言集中在用例层。若
 
 ### 依赖取舍
 
-运行依赖限定为 `requests` + `pytest` + `pytest-html`。响应结构校验、配置加载、日志脱敏、报告附件均自行实现，以保证在无外网环境中可完整运行。替换为 Allure、pydantic 或 jsonschema 时，改动范围限于 `framework/`。
+真实后端测试依赖 `requests` + `pytest` + `pytest-html`；离线契约桩额外依赖 `Flask`。响应结构校验、配置加载、日志脱敏、报告附件均自行实现，以保证在无外网环境中可完整运行。替换为 Allure、pydantic 或 jsonschema 时，改动范围限于 `framework/`。
 
 ### 两项用例约束
 
